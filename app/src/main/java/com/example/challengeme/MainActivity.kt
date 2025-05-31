@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         val userDao = db.userDao()
 
         CoroutineScope(Dispatchers.IO).launch {
-            val dummy = userDao.findByEmail("dummy@example.com")
+            val dummy = userDao.findByEmail("selma@example.com")
             if (dummy == null) {
                 userDao.insert(
                     UserEntity(
