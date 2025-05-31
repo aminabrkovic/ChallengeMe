@@ -24,8 +24,8 @@ class MainActivity : ComponentActivity() {
             if (dummy == null) {
                 userDao.insert(
                     UserEntity(
-                        email = "dummy@example.com",
-                        password = "123456",
+                        email = "selma@example.com",
+                        password = "Password",
                         firstName = "Test",
                         lastName = "User"
                     )
