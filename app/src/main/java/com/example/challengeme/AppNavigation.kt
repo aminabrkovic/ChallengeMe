@@ -14,5 +14,13 @@ fun AppNavigation(navController: NavHostController) {
         composable("register") {
             RegisterScreen(navController = navController)
         }
+        composable("dashboard/{userId}") { backStackEntry ->
+            val userId = backStackEntry.arguments?.getString("userId")?.toIntOrNull() ?: 0
+            DashboardScreen(navController, userId)
+        }
+        composable("profile/{userId}") { backStackEntry ->
+            val userId = backStackEntry.arguments?.getString("userId")?.toIntOrNull() ?: 0
+            ProfileScreen(navController, userId)
+        }
     }
 }

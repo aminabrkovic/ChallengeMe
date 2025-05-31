@@ -89,7 +89,7 @@ fun LoginScreen(
                 viewModel.login(email, password) { user ->
                     if (user != null) {
                         Toast.makeText(context, "Login successful!", Toast.LENGTH_SHORT).show()
-                        // navController.navigate("home")
+                        navController.navigate("dashboard/${user.userId}")
                     } else {
                         Toast.makeText(context, "Invalid credentials", Toast.LENGTH_SHORT).show()
                     }

@@ -2,18 +2,41 @@ package com.example.challengeme.data
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import androidx.room.ColumnInfo
 
 @Entity(tableName = "users")
 data class UserEntity(
-    @PrimaryKey(autoGenerate = true) val userId: Int = 0,
-    val firstName: String,
-    val lastName: String,
-    val username: String,
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo(name = "UserID")
+    val userId: Int = 0,
+
+    @ColumnInfo(name = "FirstName")
+    val firstName: String? = null,
+
+    @ColumnInfo(name = "LastName")
+    val lastName: String? = null,
+
+    @ColumnInfo(name = "Username")
+    val username: String? = null,
+
+    @ColumnInfo(name = "Email")
     val email: String,
+
+    @ColumnInfo(name = "Password")
     val password: String,
-    val gender: String?,  // "Male" or "Female"
-    val dateOfBirth: String?,  // Use ISO format or convert to Date type later
-    val address: String?,
+
+    @ColumnInfo(name = "Gender")
+    val gender: String? = null, // "Male" or "Female"
+
+    @ColumnInfo(name = "DateOfBirth")
+    val dateOfBirth: String? = null,
+
+    @ColumnInfo(name = "Address")
+    val address: String? = null,
+
+    @ColumnInfo(name = "Streak_days")
     val streak_days: Int = 0,
-    val achievementId: Int = 1  // Default achievement (optional)
+
+    @ColumnInfo(name = "AchievementID")
+    val achievementId: Int? = null
 )
