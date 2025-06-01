@@ -18,4 +18,8 @@ interface UserDao : BaseDao<UserEntity> {
 
     @Query("UPDATE users SET AchievementID = :achievementId WHERE UserID = :userId")
     suspend fun updateAchievement(userId: Int, achievementId: Int)
+
+    @Query("UPDATE users SET Streak_days = :streak, LastCompletedDate = :date WHERE UserID = :userId")
+    suspend fun updateStreak(userId: Int, streak: Int, date: String)
+
 }
