@@ -2,67 +2,94 @@ package com.example.challengeme.viewmodel
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import java.lang.reflect.Type
+import java.time.Duration
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
-class RandomChallengeViewModel(context: Context) : ViewModel() {
-    private val prefs: SharedPreferences =
-        context.getSharedPreferences("random_challenge_prefs", Context.MODE_PRIVATE)
+@RequiresApi(Build.VERSION_CODES.O)
+class RandomChallengeViewModel(private val context: Context) : ViewModel() {
 
-    var randomChallenges by mutableStateOf<List<String>>(emptyList())
-    var completedStatus by mutableStateOf<MutableSet<Int>>(mutableSetOf())
-        private set
+    // userId from session
+    private val sessionPrefs = context.getSharedPreferences("user_session", Context.MODE_PRIVATE)
+    private val userId = sessionPrefs.getInt("user_id", -1)
 
-    private val allChallenges = listOf(
-        "Stretch for 15 minutes", "Write a short poem", "Try a new workout",
-        "Call someone you love", "Eat 3 different vegetables", "No sugar for a day",
-        "Organize your emails", "Read 15 pages", "Help someone unexpectedly",
-        "Limit social media to 30 min", "Practice breathing", "Meditate 10 minutes",
-        "Clean up a folder on your PC", "Learn a fun fact", "Take a photo of nature",
-        "Write down 5 goals", "Watch a documentary", "Avoid caffeine today",
-        "Declutter a drawer", "Recycle something today"
-    )
+    // user-specific prefs
+    private val prefs: SharedPreferences = context.getSharedPreferences("random_challenge_prefs_user_$userId", Context.MODE_PRIVATE)
+    private val gson = Gson()
+    private val formatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME
+
+    var challenges = mutableStateListOf<String>()
+    var completedChallenges = mutableStateListOf<Boolean>()
+    var lastGeneratedTime = mutableStateOf<LocalDateTime?>(null)
 
     init {
+        if (userId == -1) {} // Prevent loading if user not logged in
         loadChallenges()
     }
 
-    private fun loadChallenges() {
-        val lastGenerated = prefs.getLong("random_last_generated", 0L)
-        val now = System.currentTimeMillis()
-        val json = prefs.getString("random_challenges", null)
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun generateChallenges() {
+        val now = LocalDateTime.now()
+        val lastTime = lastGeneratedTime.value
 
-        if (now - lastGenerated >= 24 * 60 * 60 * 1000 || json == null) {
-            val newChallenges = allChallenges.shuffled().take(10)
-            saveChallenges(newChallenges)
-        } else {
-            val type = object : TypeToken<List<String>>() {}.type
-            randomChallenges = Gson().fromJson(json, type)
-            completedStatus = prefs.getStringSet("random_completed", emptySet())
-                ?.map { it.toInt() }?.toMutableSet() ?: mutableSetOf()
+        if (lastTime == null || Duration.between(lastTime, now).toHours() >= 24 || challenges.isEmpty()) {
+            val newChallenges = listOf(
+                "Do 20 squats", "Try a 1-minute plank", "Take a 15-minute walk",
+                "Stretch for 5 minutes", "Write a short journal entry", "Listen to a new podcast",
+                "Try a breathing exercise", "Eat a fruit you haven't had in a while",
+                "Say something kind to yourself", "Organize your workspace"
+            ).shuffled().take(10)
+
+            challenges.clear()
+            challenges.addAll(newChallenges)
+
+            completedChallenges.clear()
+            completedChallenges.addAll(List(newChallenges.size) { false })
+
+            lastGeneratedTime.value = now
+            saveChallenges()
         }
     }
 
-    private fun saveChallenges(list: List<String>) {
-        randomChallenges = list
-        completedStatus = mutableSetOf()
-        val json = Gson().toJson(list)
-        prefs.edit()
-            .putString("random_challenges", json)
-            .putLong("random_last_generated", System.currentTimeMillis())
-            .putStringSet("random_completed", emptySet())
-            .apply()
+    fun markChallengeAsCompleted(index: Int) {
+        if (index in completedChallenges.indices) {
+            completedChallenges[index] = true
+            saveChallenges()
+        }
     }
 
-    fun markCompleted(index: Int) {
-        completedStatus = completedStatus.toMutableSet().apply { add(index) }
-        prefs.edit().putStringSet(
-            "random_completed",
-            completedStatus.map { it.toString() }.toSet()
-        ).apply()
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun loadChallenges() {
+        val type: Type = object : TypeToken<List<String>>() {}.type
+        val savedChallenges = gson.fromJson<List<String>>(prefs.getString("challenges", null), type)
+        val savedCompleted = gson.fromJson<List<Boolean>>(prefs.getString("completed", null), object : TypeToken<List<Boolean>>() {}.type)
+        val savedTime = prefs.getString("last_time", null)
+
+        if (savedChallenges != null && savedCompleted != null) {
+            challenges.addAll(savedChallenges)
+            completedChallenges.addAll(savedCompleted)
+        }
+
+        if (savedTime != null) {
+            lastGeneratedTime.value = LocalDateTime.parse(savedTime, formatter)
+        }
+    }
+
+    private fun saveChallenges() {
+        prefs.edit()
+            .putString("challenges", gson.toJson(challenges))
+            .putString("completed", gson.toJson(completedChallenges))
+            .putString("last_time", lastGeneratedTime.value?.format(formatter))
+            .apply()
     }
 }

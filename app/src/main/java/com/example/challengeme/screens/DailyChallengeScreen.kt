@@ -4,7 +4,9 @@ import com.example.challengeme.data.ChallengeMeDatabase
 import android.content.*
 import android.content.Context.MODE_PRIVATE
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -24,6 +26,7 @@ import com.example.challengeme.StopwatchService
 import com.example.challengeme.viewmodel.DailyChallengeViewModel
 import kotlinx.coroutines.*
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun DailyChallengeScreen() {
     val context = LocalContext.current
@@ -121,35 +124,13 @@ fun DailyChallengeScreen() {
                             onClick = {
                                 viewModel.completeChallenge()
 
-                                val sharedPrefs = context.getSharedPreferences("challenge_prefs", Context.MODE_PRIVATE)
-                                val lastDate = sharedPrefs.getString("last_completed_date", null)
-                                val today = java.time.LocalDate.now().toString()
-
-                                scope.launch(Dispatchers.IO) {
-                                    val db = ChallengeMeDatabase.getDatabase(context)
-                                    val userDao = db.userDao()
-                                    val user = userDao.findByEmail("selma@example.com")
-
-                                    if (user != null) {
-                                        val updatedStreak = when {
-                                            lastDate == null -> 1
-                                            java.time.LocalDate.parse(lastDate).plusDays(1) == java.time.LocalDate.now() -> user.streak_days + 1
-                                            java.time.LocalDate.parse(lastDate) == java.time.LocalDate.now() -> user.streak_days
-                                            else -> 1
-                                        }
-
-                                        val updatedUser = user.copy(streak_days = updatedStreak)
-                                        userDao.update(updatedUser)
-                                        sharedPrefs.edit().putString("last_completed_date", today).apply()
-                                    }
-                                }
-
                                 val intent = Intent(context, StopwatchService::class.java).apply {
                                     action = "STOP"
                                 }
                                 context.startService(intent)
                                 isTimerRunning = false
-                            },
+                            }
+                            ,
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3A6BA5))
                         ) {
@@ -200,8 +181,12 @@ fun DailyChallengeScreen() {
 
         Button(
             onClick = {
-                context.getSharedPreferences("daily_challenge_prefs", MODE_PRIVATE)
-                    .edit().clear().apply()
+                val sessionPrefs = context.getSharedPreferences("user_session", MODE_PRIVATE)
+                val userId = sessionPrefs.getInt("user_id", -1)
+                if (userId != -1) {
+                    context.getSharedPreferences("daily_challenge_prefs_user_$userId", MODE_PRIVATE)
+                        .edit().clear().apply()
+                }
                 stopwatchTime = 0
                 refreshKey++
             },

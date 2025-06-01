@@ -1,132 +1,104 @@
 package com.example.challengeme.screens
 
-import android.content.Context
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.challengeme.viewmodel.RandomChallengeViewModel
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun RandomChallengeScreen() {
     val context = LocalContext.current
-    var refreshTrigger by remember { mutableStateOf(false) }
+    val viewModel = remember { RandomChallengeViewModel(context) }
 
-    val viewModel: RandomChallengeViewModel = remember(refreshTrigger) {
-        RandomChallengeViewModel(context)
+    val randomChallenges = viewModel.challenges
+    val completedChallenges = viewModel.completedChallenges
+
+    LaunchedEffect(Unit) {
+        viewModel.generateChallenges()
     }
-
-    val scrollState = rememberScrollState()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(
-                Brush.verticalGradient(colors = listOf(Color(0xFF0D1117), Color(0xFF1F2A48)))
+                Brush.verticalGradient(
+                    listOf(Color(0xFF0F2027), Color(0xFF2C5364))
+                )
             )
-            .padding(horizontal = 18.dp, vertical = 26.dp)
-            .verticalScroll(scrollState),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "🎯 Random Challenges",
-            fontSize = 30.sp,
-            fontWeight = FontWeight.ExtraBold,
+            text = "🎲 Random Challenges",
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Bold,
             color = Color.White,
-            modifier = Modifier.padding(bottom = 12.dp)
+            modifier = Modifier.align(Alignment.CenterHorizontally)
         )
 
         Text(
-            text = "🕒 New challenges every 24h.\nComplete them to grow your streak!",
-            fontSize = 15.sp,
-            color = Color(0xFFB0BEC5),
-            style = TextStyle(lineHeight = 20.sp),
-            modifier = Modifier.padding(bottom = 24.dp),
+            text = "Complete any of these fun tasks!",
+            fontSize = 16.sp,
+            color = Color(0xFFB0C4DE),
+            modifier = Modifier.align(Alignment.CenterHorizontally)
         )
 
-        viewModel.randomChallenges.forEachIndexed { index, challenge ->
+        Spacer(modifier = Modifier.height(8.dp))
+
+        randomChallenges.forEachIndexed { index, challenge ->
             Card(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF263859)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 10.dp)
-                    .shadow(6.dp, RoundedCornerShape(20.dp))
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF1F2E4D)),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Column(
+                Row(
                     modifier = Modifier
-                        .padding(24.dp)
+                        .padding(16.dp)
                         .fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "${index + 1}. $challenge",
+                        text = challenge,
                         color = Color.White,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Medium,
-                        lineHeight = 24.sp
+                        fontSize = 16.sp,
+                        modifier = Modifier.weight(1f)
                     )
 
-                    Spacer(modifier = Modifier.height(18.dp))
-
-                    if (viewModel.completedStatus.contains(index)) {
-                        Text(
-                            text = "✅ Challenge completed!",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF66BB6A)
-                        )
-                    } else {
+                    if (!completedChallenges.getOrNull(index).orFalse()) {
                         Button(
-                            onClick = { viewModel.markCompleted(index) },
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF42A5F5))
+                            onClick = {
+                                viewModel.markChallengeAsCompleted(index)
+                            },
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF388E3C))
                         ) {
-                            Text("Complete", color = Color.White, fontSize = 15.sp)
+                            Text("Done", color = Color.White)
                         }
+                    } else {
+                        Text(
+                            text = "✅",
+                            fontSize = 18.sp,
+                            color = Color(0xFF7CFC00)
+                        )
                     }
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(36.dp))
-
-        Button(
-            onClick = {
-                context.getSharedPreferences("random_challenge_prefs", Context.MODE_PRIVATE)
-                    .edit()
-                    .clear()
-                    .apply()
-                refreshTrigger = !refreshTrigger
-            },
-            shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE53935)),
-            modifier = Modifier
-                .wrapContentWidth()
-                .height(52.dp)
-        ) {
-            Text(
-                text = "🔁 Reset Challenges",
-                color = Color.White,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 16.sp
-            )
-        }
-
-        Spacer(modifier = Modifier.height(32.dp))
     }
 }
+
+private fun Boolean?.orFalse() = this ?: false

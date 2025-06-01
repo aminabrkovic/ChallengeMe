@@ -1,5 +1,6 @@
 package com.example.challengeme
 
+import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -89,7 +90,10 @@ fun LoginScreen(
                 viewModel.login(email, password) { user ->
                     if (user != null) {
                         Toast.makeText(context, "Login successful!", Toast.LENGTH_SHORT).show()
+                        val sessionPrefs = context.getSharedPreferences("user_session", Context.MODE_PRIVATE)
+                        sessionPrefs.edit().putInt("user_id", user.userId).apply()
                         navController.navigate("dashboard/${user.userId}")
+
                     } else {
                         Toast.makeText(context, "Invalid credentials", Toast.LENGTH_SHORT).show()
                     }
