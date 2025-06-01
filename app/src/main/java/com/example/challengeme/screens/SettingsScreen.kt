@@ -88,6 +88,7 @@ fun SettingsScreen() {
                 onClick = {
                     prefs.edit().putString("notif_interval", selectedInterval).apply()
                     NotificationScheduler.scheduleRepeatingNotification(context, selectedInterval)
+                    NotificationScheduler.scheduleDailyChallengeNotifications(context)
                     Toast.makeText(context, "Notification in $selectedInterval", Toast.LENGTH_SHORT).show()
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF28A745)),

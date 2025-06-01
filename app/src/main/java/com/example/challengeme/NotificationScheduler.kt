@@ -32,10 +32,7 @@ object NotificationScheduler {
         alarmManager.cancel(pendingIntent)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (!alarmManager.canScheduleExactAlarms()) {
-                Log.w("NotificationScheduler", "Exact alarms not permitted by system")
-                return
-            }
+            if (!alarmManager.canScheduleExactAlarms()) return
         }
 
         if (intervalStr == "5s") {
@@ -45,7 +42,6 @@ object NotificationScheduler {
                 pendingIntent
             )
             Toast.makeText(context, "Scheduled alarm for 5s", Toast.LENGTH_SHORT).show()
-            Log.d("NotificationScheduler", "Alarm setExactAndAllowWhileIdle for 5s")
         } else {
             alarmManager.setRepeating(
                 AlarmManager.RTC_WAKEUP,
@@ -53,19 +49,27 @@ object NotificationScheduler {
                 intervalMillis,
                 pendingIntent
             )
-            Log.d("NotificationScheduler", "Repeating alarm scheduled")
         }
     }
 
     fun scheduleDailyChallengeNotifications(context: Context) {
-        scheduleExactDailyNotification(context, 12, 0, 101)
-        scheduleExactDailyNotification(context, 21, 0, 102)
+        scheduleExactDaily(context, 12, 0, 101)
+        scheduleExactDaily(context, 21, 0, 102)
     }
 
-    private fun scheduleExactDailyNotification(context: Context, hour: Int, minute: Int, requestCode: Int) {
+    fun scheduleMiddayNotification(context: Context) {
+        scheduleExactDaily(context, 12, 0, 201)
+    }
+
+    fun scheduleNightNotification(context: Context) {
+        scheduleExactDaily(context, 21, 0, 202)
+    }
+
+    private fun scheduleExactDaily(context: Context, hour: Int, minute: Int, requestCode: Int) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val intent = Intent(context, NotificationReceiver::class.java)
-        intent.putExtra("code", requestCode)
+        val intent = Intent(context, NotificationReceiver::class.java).apply {
+            putExtra("code", requestCode)
+        }
         val pendingIntent = PendingIntent.getBroadcast(
             context,
             requestCode,
@@ -78,7 +82,8 @@ object NotificationScheduler {
             set(Calendar.HOUR_OF_DAY, hour)
             set(Calendar.MINUTE, minute)
             set(Calendar.SECOND, 0)
-            if (before(Calendar.getInstance())) {
+            set(Calendar.MILLISECOND, 0)
+            if (timeInMillis <= System.currentTimeMillis()) {
                 add(Calendar.DAY_OF_YEAR, 1)
             }
         }
