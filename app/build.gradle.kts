@@ -28,13 +28,15 @@ android {
         }
     }
 
+    // ✅ Change Java compatibility to 17
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     kotlinOptions {
-        jvmTarget = "11"
+        // ✅ Change JVM target to 17
+        jvmTarget = "17"
     }
 
     buildFeatures {
@@ -46,12 +48,14 @@ android {
     }
 }
 
+// ✅ Change toolchain to JDK 17
 kotlin {
-    jvmToolchain(11)
+    jvmToolchain(17)
     sourceSets.all {
         kotlin.srcDir("build/generated/ksp/$name/kotlin")
     }
 }
+
 
 dependencies {
     // Core
