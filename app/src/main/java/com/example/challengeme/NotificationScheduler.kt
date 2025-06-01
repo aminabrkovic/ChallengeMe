@@ -17,7 +17,6 @@ object NotificationScheduler {
             "2h" -> 2 * 60 * 60 * 1000L
             "4h" -> 4 * 60 * 60 * 1000L
             "6h" -> 6 * 60 * 60 * 1000L
-            else -> 2 * 60 * 60 * 1000L
         }
 
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
