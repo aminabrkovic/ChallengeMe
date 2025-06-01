@@ -34,7 +34,6 @@ fun DailyChallengeScreen() {
     var stopwatchTime by remember { mutableStateOf(0) }
     var isTimerRunning by remember { mutableStateOf(false) }
 
-    // ✅ BroadcastReceiver (sigurno registrovanje)
     DisposableEffect(Unit) {
         val filter = IntentFilter("STOPWATCH_TICK")
         val receiver = object : BroadcastReceiver() {
@@ -53,9 +52,7 @@ fun DailyChallengeScreen() {
         onDispose {
             try {
                 context.unregisterReceiver(receiver)
-            } catch (e: IllegalArgumentException) {
-                // već odjavljen, ignoriši grešku
-            }
+            } catch (_: IllegalArgumentException) {}
         }
     }
 
@@ -121,6 +118,28 @@ fun DailyChallengeScreen() {
                             onClick = {
                                 viewModel.completeChallenge()
 
+                                val sharedPrefs = context.getSharedPreferences("challenge_prefs", Context.MODE_PRIVATE)
+                                val lastDate = sharedPrefs.getString("last_completed_date", null)
+                                val today = java.time.LocalDate.now().toString()
+
+                                val db = ChallengeMeDatabase.getDatabase(context)
+                                val userDao = db.userDao()
+                                val user = userDao.findByEmail("selma@example.com")
+
+                                if (user != null) {
+                                    val updatedStreak = when {
+                                        lastDate == null -> 1
+                                        java.time.LocalDate.parse(lastDate).plusDays(1) == java.time.LocalDate.now() -> user.streak_days + 1
+                                        java.time.LocalDate.parse(lastDate) == java.time.LocalDate.now() -> user.streak_days
+                                        else -> 1
+                                    }
+
+                                    val updatedUser = user.copy(streak_days = updatedStreak)
+                                    userDao.update(updatedUser)
+
+                                    sharedPrefs.edit().putString("last_completed_date", today).apply()
+                                }
+
                                 val intent = Intent(context, StopwatchService::class.java).apply {
                                     action = "STOP"
                                 }
@@ -175,7 +194,6 @@ fun DailyChallengeScreen() {
             }
         }
 
-        // ✅ Dugme za reset izazova
         Button(
             onClick = {
                 context.getSharedPreferences("daily_challenge_prefs", MODE_PRIVATE)

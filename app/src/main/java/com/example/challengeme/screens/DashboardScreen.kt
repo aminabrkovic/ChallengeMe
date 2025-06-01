@@ -4,18 +4,34 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.challengeme.data.ChallengeMeDatabase
+import com.example.challengeme.data.UserEntity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun DashboardScreen(navController: NavController, userId: Int) {
+    val context = LocalContext.current
+    var user by remember { mutableStateOf<UserEntity?>(null) }
+
+    LaunchedEffect(userId) {
+        val db = ChallengeMeDatabase.getDatabase(context)
+        val dao = db.userDao()
+        withContext(Dispatchers.IO) {
+            user = dao.getUserById(userId)
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -38,8 +54,18 @@ fun DashboardScreen(navController: NavController, userId: Int) {
                 color = Color.White,
                 fontSize = 30.sp,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 32.dp)
+                modifier = Modifier.padding(bottom = 8.dp)
             )
+
+            user?.let {
+                Text(
+                    text = "🔥 Your current streak: ${it.streak_days} day(s)",
+                    color = Color(0xFF7CFC00),
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(bottom = 24.dp)
+                )
+            }
 
             DashboardButton(
                 text = "🗓️  Daily Challenge",
@@ -69,7 +95,6 @@ fun DashboardScreen(navController: NavController, userId: Int) {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // ✅ Dodano dugme za profil korisnika
             DashboardButton(
                 text = "👤  Profile",
                 onClick = { navController.navigate("profile/$userId") }
