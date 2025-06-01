@@ -1,5 +1,6 @@
 package com.example.challengeme.screens
 
+import com.example.challengeme.data.ChallengeMeDatabase
 import android.content.*
 import android.content.Context.MODE_PRIVATE
 import android.content.Intent
@@ -21,11 +22,13 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.challengeme.StopwatchService
 import com.example.challengeme.viewmodel.DailyChallengeViewModel
+import kotlinx.coroutines.*
 
 @Composable
 fun DailyChallengeScreen() {
     val context = LocalContext.current
     var refreshKey by remember { mutableStateOf(0) }
+    val scope = rememberCoroutineScope()
 
     val viewModel = remember(refreshKey) { DailyChallengeViewModel(context) }
     val currentChallenge = viewModel.currentChallenge.value
@@ -122,22 +125,23 @@ fun DailyChallengeScreen() {
                                 val lastDate = sharedPrefs.getString("last_completed_date", null)
                                 val today = java.time.LocalDate.now().toString()
 
-                                val db = ChallengeMeDatabase.getDatabase(context)
-                                val userDao = db.userDao()
-                                val user = userDao.findByEmail("selma@example.com")
+                                scope.launch(Dispatchers.IO) {
+                                    val db = ChallengeMeDatabase.getDatabase(context)
+                                    val userDao = db.userDao()
+                                    val user = userDao.findByEmail("selma@example.com")
 
-                                if (user != null) {
-                                    val updatedStreak = when {
-                                        lastDate == null -> 1
-                                        java.time.LocalDate.parse(lastDate).plusDays(1) == java.time.LocalDate.now() -> user.streak_days + 1
-                                        java.time.LocalDate.parse(lastDate) == java.time.LocalDate.now() -> user.streak_days
-                                        else -> 1
+                                    if (user != null) {
+                                        val updatedStreak = when {
+                                            lastDate == null -> 1
+                                            java.time.LocalDate.parse(lastDate).plusDays(1) == java.time.LocalDate.now() -> user.streak_days + 1
+                                            java.time.LocalDate.parse(lastDate) == java.time.LocalDate.now() -> user.streak_days
+                                            else -> 1
+                                        }
+
+                                        val updatedUser = user.copy(streak_days = updatedStreak)
+                                        userDao.update(updatedUser)
+                                        sharedPrefs.edit().putString("last_completed_date", today).apply()
                                     }
-
-                                    val updatedUser = user.copy(streak_days = updatedStreak)
-                                    userDao.update(updatedUser)
-
-                                    sharedPrefs.edit().putString("last_completed_date", today).apply()
                                 }
 
                                 val intent = Intent(context, StopwatchService::class.java).apply {

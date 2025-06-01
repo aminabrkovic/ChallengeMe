@@ -28,7 +28,7 @@ fun DashboardScreen(navController: NavController, userId: Int) {
         val db = ChallengeMeDatabase.getDatabase(context)
         val dao = db.userDao()
         withContext(Dispatchers.IO) {
-            user = dao.getUserById(userId)
+            user = dao.findById(userId)
         }
     }
 
@@ -83,8 +83,9 @@ fun DashboardScreen(navController: NavController, userId: Int) {
 
             DashboardButton(
                 text = "🔥  Streak",
-                onClick = { navController.navigate("streak") }
+                onClick = { navController.navigate("streak/$userId") }
             )
+
 
             Spacer(modifier = Modifier.height(16.dp))
 

@@ -8,8 +8,7 @@ import com.example.challengeme.screens.DashboardScreen
 import com.example.challengeme.screens.DailyChallengeScreen
 import com.example.challengeme.screens.RandomChallengeScreen
 import com.example.challengeme.screens.SettingsScreen
-
-
+import com.example.challengeme.screens.StreakScreen
 
 @Composable
 fun AppNavigation(navController: NavHostController) {
@@ -41,9 +40,9 @@ fun AppNavigation(navController: NavHostController) {
             RandomChallengeScreen()
         }
 
-        composable("streak") {
-            // TODO: zamijeni s pravim Composable ako postoji
-            // StreakScreen()
+        composable("streak/{userId}") { backStackEntry ->
+            val userId = backStackEntry.arguments?.getString("userId")?.toIntOrNull() ?: 0
+            StreakScreen(userId = userId)
         }
 
         composable("settings") {
