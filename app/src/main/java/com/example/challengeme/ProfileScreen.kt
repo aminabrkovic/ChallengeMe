@@ -40,14 +40,14 @@ fun ProfileScreen(navController: NavController, userId: Int) {
     val repo = remember { UserRepository(db.userDao()) }
     val viewModel: ProfileViewModel = viewModel(factory = ProfileViewModelFactory(repo))
 
-    // Collect state from ViewModel
+    
     val userState by viewModel.user.collectAsState()
     val isEditModeState by viewModel.isEditMode.collectAsState()
 
     val dateFormatter = remember { SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()) }
     var showDatePicker by remember { mutableStateOf(false) }
 
-    // Load user data when screen opens
+
     LaunchedEffect(userId) {
         viewModel.loadUserData(userId)
     }
@@ -72,7 +72,7 @@ fun ProfileScreen(navController: NavController, userId: Int) {
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Profile Picture
+
             Image(
                 painter = painterResource(R.drawable.applogo),
                 contentDescription = "Profile picture",
@@ -84,7 +84,7 @@ fun ProfileScreen(navController: NavController, userId: Int) {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Username
+
             Text(
                 text = userState?.username ?: "Username",
                 style = MaterialTheme.typography.headlineSmall
@@ -92,7 +92,7 @@ fun ProfileScreen(navController: NavController, userId: Int) {
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // First Name
+
             OutlinedTextField(
                 value = userState?.firstName ?: "",
                 onValueChange = { viewModel.updateFirstName(it) },
@@ -104,7 +104,7 @@ fun ProfileScreen(navController: NavController, userId: Int) {
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Last Name
+
             OutlinedTextField(
                 value = userState?.lastName ?: "",
                 onValueChange = { viewModel.updateLastName(it) },
@@ -116,7 +116,7 @@ fun ProfileScreen(navController: NavController, userId: Int) {
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Email (read-only)
+
             OutlinedTextField(
                 value = userState?.email ?: "",
                 onValueChange = {},
@@ -128,7 +128,7 @@ fun ProfileScreen(navController: NavController, userId: Int) {
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Gender
+
             if (isEditModeState) {
                 var expanded by remember { mutableStateOf(false) }
                 val genders = listOf("Male", "Female", "Other")
@@ -181,7 +181,7 @@ fun ProfileScreen(navController: NavController, userId: Int) {
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Date of Birth
+
             OutlinedTextField(
                 value = userState?.dateOfBirth ?: "",
                 onValueChange = {},
@@ -215,7 +215,6 @@ fun ProfileScreen(navController: NavController, userId: Int) {
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Address
             OutlinedTextField(
                 value = userState?.address ?: "",
                 onValueChange = { viewModel.updateAddress(it) },
@@ -227,7 +226,7 @@ fun ProfileScreen(navController: NavController, userId: Int) {
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Streak Days (read-only)
+
             OutlinedTextField(
                 value = userState?.streak_days?.toString() ?: "0",
                 onValueChange = {},
@@ -240,7 +239,7 @@ fun ProfileScreen(navController: NavController, userId: Int) {
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Action Buttons
+
             Button(
                 onClick = {
                     if (isEditModeState) {
