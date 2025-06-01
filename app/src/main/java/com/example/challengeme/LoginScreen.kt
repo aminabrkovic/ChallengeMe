@@ -113,5 +113,7 @@ fun LoginScreen(
         }) {
             Text("Don't have an account? Register now!")
         }
+
     }
+
 }

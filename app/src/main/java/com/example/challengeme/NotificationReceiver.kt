@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -15,8 +16,16 @@ import com.example.challengeme.R
 class NotificationReceiver : BroadcastReceiver() {
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
     override fun onReceive(context: Context, intent: Intent?) {
-        val channelId = "challenge_channel"
+        Log.d("NotificationReceiver", "onReceive called!")
 
+        val code = intent?.getIntExtra("code", -1)
+        val (title, text) = when (code) {
+            101 -> "Daily Challenge" to "Time to do your daily challenge!"
+            102 -> "Don't Lose Your Streak!" to "Finish your challenge before the day ends!"
+            else -> "ChallengeMe" to "Stay consistent and check your challenges!"
+        }
+
+        val channelId = "challenge_channel"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,
@@ -29,12 +38,12 @@ class NotificationReceiver : BroadcastReceiver() {
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("Time for a new challenge!")
-            .setContentText("Stay motivated! Check your challenge streak 💪")
+            .setContentTitle(title)
+            .setContentText(text)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .build()
 
-        NotificationManagerCompat.from(context).notify(1, notification)
+        NotificationManagerCompat.from(context).notify(code ?: 1, notification)
     }
 }
