@@ -26,7 +26,7 @@ data class UserEntity(
     val password: String,
 
     @ColumnInfo(name = "Gender")
-    val gender: String? = null, // "Male" or "Female"
+    val gender: String? = null,
 
     @ColumnInfo(name = "DateOfBirth")
     val dateOfBirth: String? = null,
@@ -38,5 +38,8 @@ data class UserEntity(
     val streak_days: Int = 0,
 
     @ColumnInfo(name = "AchievementID")
-    val achievementId: Int? = null
+    val achievementId: Int? = null,
+
+    @ColumnInfo(name = "LastCompletedDate")
+    val lastCompletedDate: String = ""
 )
