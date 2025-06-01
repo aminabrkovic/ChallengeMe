@@ -1,5 +1,6 @@
 package com.example.challengeme
 
+import androidx.compose.ui.graphics.Color
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -277,6 +278,24 @@ fun ProfileScreen(navController: NavController, userId: Int) {
             ) {
                 Text("Delete Account")
             }
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Button(
+                onClick = {
+                    val prefs = context.getSharedPreferences("user_session", 0)
+                    prefs.edit().clear().apply()
+
+                    navController.navigate("login") {
+                        popUpTo(0)
+                        launchSingleTop = true
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Log out", color = Color.White)
+            }
+
         }
     }
 }
